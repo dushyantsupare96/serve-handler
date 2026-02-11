@@ -1,0 +1,29 @@
+name: Generate CycloneDX SBOM (JSON)
+
+on: push
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6.0.0
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install CycloneDX SBOM generator
+        run: npm install --save-dev @cyclonedx/cyclonedx-npm
+
+      - name: Generate CycloneDX SBOM (JSON)
+        run: npx @cyclonedx/cyclonedx-npm package.json --output-file sbom.json --output-format JSON
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SBOM-JSON
+          path: sbom.json
